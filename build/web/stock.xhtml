@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <link rel="stylesheet" href="StockOrder.css"/>
+        <title>Stock</title>
+    </h:head>
+    <h:body>
+        <h1>Stock Overview</h1>
+        
+        <h:messages globalOnly="true" showDetail="true"/>
+        
+        <!--Stock level table-->
+        
+        <h:form>
+            <h:dataTable value="#{stockBean.products}" var="p" styleClass="table">
+                <h:column><f:facet name="header">Product</f:facet>
+                    #{p.name}
+                </h:column>
+                
+                <h:column><f:facet name="header">Category</f:facet>
+                    #{p.category}
+                </h:column>
+                
+                <h:column>
+                    <f:facet name="header">Current Stock</f:facet>
+                    <h:outputText value="#{stockBean.getStockLevel(p.id)}"
+                        styleClass="#{stockBean.getStockLevel(p.id) &lt;= p.reorderLevel ? 'stock-low' : 'stock-ok'}"/>
+                    <h:outputText value=" ⚠ LOW"
+                    rendered="#{stockBean.getStockLevel(p.id) &lt;= p.reorderLevel}"
+                    styleClass="stock-warning-tag"/>
+                </h:column>
+                
+                <h:column><f:facet name="header">Reorder Level</f:facet>
+                    #{p.reorderLevel}
+                </h:column>
+                
+                <h:column><f:facet name="header">Actions</f:facet>
+                    <h:commandButton value="Add Stock" action="#{stockBean.loadMovements(p)}" 
+                                     styleClass="btn"/>
+                     
+                </h:column>
+                
+            </h:dataTable>
+        </h:form>
+        
+        
+        <!--Add stock form-->
+        
+        <h:panelGroup rendered="#{stockBean.selectedProduct != null}">
+            <h2>Add Stock - #{stockBean.selectedProduct.name}</h2>
+            
+            <h:form>
+                <h:panelGrid columns="2">
+                    
+                    <h:outputLabel for="qty" value="Quantity to add:"/>
+                    <h:inputText id="qty" value="#{stockBean.addQuantity}" required="true">
+                        <f:validateLongRange minimum="1"/>
+                    </h:inputText>
+                    
+                    <h:outputLabel for="notes" value="Notes:"/>
+                    <h:inputText id="notes" value="#{stockBean.addNotes}" 
+                                  />
+                    
+                </h:panelGrid>
+                
+                <h:commandButton value="Add Stock" action="#{stockBean.addStock}" styleClass="btn"/>
+                
+            </h:form>
+            
+            <!--Movement history-->
+            
+            <h:panelGroup rendered="#{not empty stockBean.selectedProductMovements}">
+                
+                <h2>Movement History</h2>
+                
+                <h:dataTable value="#{stockBean.selectedProductMovements}" var="m" styleClass="table">
+                    
+                    <h:column><f:facet name="header">Date</f:facet>
+                        <h:outputText value="#{m.movementDate}">
+                            
+                        </h:outputText>
+                    </h:column>
+                    
+                    <h:column><f:facet name="header">Type</f:facet>
+                        #{m.type}
+                    </h:column>
+                    
+                    <h:column><f:facet name="header">Quantity</f:facet>
+                        #{m.quantity}
+                    </h:column>
+                    
+                    <h:column><f:facet name="header">Stock After</f:facet>
+                        #{m.currentStock}
+                    </h:column>
+                    
+                    <h:column><f:facet name="header">Notes</f:facet>
+                        #{m.notes}
+                    </h:column>
+                    
+                </h:dataTable>
+                
+            </h:panelGroup>
+            
+            
+        </h:panelGroup>
+        <ul>
+            <br></br><li><h:link value="Back to Home" outcome="index" styleClass="glass-link"></h:link></li>
+        </ul>
+    </h:body>
+</html>

@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <link rel="stylesheet" href="StockOrder.css"/>
+        <title>Products</title>
+    </h:head>
+    <h:body>
+        <h1>
+            Products
+        </h1>
+        
+        <h:messages globalOnly="true" showDetail="true"/>
+        
+        <!--search bar-->
+        <h:form>
+            <h:inputText value="#{productBean.searchKeyWord}"/>
+            <h:commandButton value="Search" action="#{productBean.search()}" styleClass="btn"/>
+            
+            <h:commandButton value="All Proudcts" action="#{productBean.search()}" immediate="true" styleClass="btn"/>
+            
+            <h:selectOneMenu value="#{productBean.selectedCategory}" onchange="submit()" >
+            
+            <f:ajax execute="@this" render="productTable" listener="#{productBean.filterByCategory()}"/>
+            <f:selectItem itemLabel="All categories" itemValue=""/>
+            
+            <f:selectItems value="#{productBean.categories}" var="cat" itemLabel="cat" itemValue="#{cat}"/>
+            
+            </h:selectOneMenu>
+            
+            
+            
+        </h:form>
+        
+        <!--product Table-->
+        <h:form id="productTable">
+            
+            <h:dataTable value="#{productBean.products}" var="p" styleClass="table">
+                
+                <h:column>
+                    <f:facet name="header">ID</f:facet>
+                    #{p.id} 
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Name</f:facet>
+                    #{p.name}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Category</f:facet>
+                    #{p.category}
+                </h:column>
+                
+                <h:column>
+                    <f:facet name="header">Price</f:facet>
+                    <h:outputText value="#{p.price}">
+                        <f:convertNumber type="currency" currencySymbol="R "/>
+                    </h:outputText>
+                                  
+                </h:column>
+                
+                <h:column>
+                    <f:facet name="header">Reorder level</f:facet>
+                    #{p.reorderLevel}
+                </h:column>
+                
+                <h:column>
+                    <f:facet name="header">Actions</f:facet>
+                    
+                    <h:commandButton value="Edit" action="#{productBean.prepareEdit(p)}" styleClass="btn"/>
+                    <h:commandButton value="Delete" action="#{productBean.deleteProduct(p.id)}" 
+                                     styleClass="btn btn-danger" 
+                                     onclick="return confirm('Delete this product')"/>
+                    
+                </h:column>
+                
+                
+            </h:dataTable>
+            
+            
+        </h:form>
+        
+        <!--Add or delete form-->
+        
+        <h:form>
+            
+            <h2>#{productBean.selectedProduct.id == null ? 'Add product' : 'Edit product'}</h2>
+            
+            <h:panelGrid columns="2">
+                
+                <h:outputLabel for="name" value="Name"/>
+                <h:inputText id="name" value="#{productBean.selectedProduct.name}" required="true" requiredMessage="Name is required"/>
+                
+                <h:outputLabel for="category" value="Category"/>
+                <h:inputText id="category" value="#{productBean.selectedProduct.category}" />
+                
+                <h:outputLabel for="price" value="Price"/>
+                
+                <h:inputText id="price" value="#{productBean.selectedProduct.price}" required="true">
+                    <f:convertNumber minFractionDigits="2"/>
+                </h:inputText>
+                
+                <h:outputLabel for="reorder" value="Reorder"/>
+                <h:inputText id="reorder" value="#{productBean.selectedProduct.reorderLevel}" />
+                
+            </h:panelGrid>
+            
+            <h:commandButton value="Save" action="#{productBean.saveProducts()}" styleClass="btn"/>
+            <h:commandButton value="Cancel" action="#{productBean.prepareNew()}" immediate="true" styleClass="btn"/>
+            
+        </h:form>
+        
+        <ul>
+            <br></br><li><h:link value="Back to Home" outcome="index" styleClass="glass-link"></h:link></li>
+        </ul>
+        
+    </h:body>
+</html>

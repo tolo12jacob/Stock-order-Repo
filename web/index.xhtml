@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <!--<link rel="stylesheet" href="StockOrder.css"/>-->
+    
+    
+    
+    
+    
+    <h:head>
+        <link rel="stylesheet" href="StockOrder.css"/>
+        <title>Stock Order System - Dashboard</title>
+    </h:head>
+    <h:body>
+        <h:form>
+            <h1>Dashboard</h1><br></br>
+            
+            
+            <!--low stock panel-->
+            <h:panelGroup rendered="#{not empty stockBean.lowStocks}">
+                <h:outputText styleClass="alert" value="Warning: #{stockBean.lowStocks.size()} product(s) are low on stock!"/>
+            </h:panelGroup>
+            
+            <!--navigation-->
+            <ul>
+                <li><h:link value="Products" outcome="products" styleClass="glass-link"></h:link></li><br></br>
+                <li><h:link value="New Order" outcome="order" styleClass="glass-link"></h:link></li><br></br>
+                <li><h:link value="Orders" outcome="orders" styleClass="glass-link"></h:link></li><br></br>
+                <li><h:link value="Stock" outcome="stock" styleClass="glass-link"></h:link></li><br></br>
+            </ul>
+            
+        </h:form>
+    </h:body>
+</html>

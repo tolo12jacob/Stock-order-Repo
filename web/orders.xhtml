@@ -1,0 +1,117 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <link rel="stylesheet" href="StockOrder.css"/>
+        <title>Orders</title>
+    </h:head>
+    <h:body>
+        <h1>Orders</h1>
+        
+        <h:messages globalOnly="true" showDetail="true"/>
+        
+        <h:form>
+            <h:commandButton value="Refresh" action="#{orderBean.refreshOrders()}" styleClass="btn"/>
+            
+            <h:dataTable value="#{orderBean.orders}" var="o" styleClass="table">
+                <h:column><f:facet name="header">ID</f:facet>
+                    #{o.id}
+                </h:column>
+                <h:column><f:facet name="header">Customer</f:facet>
+                    #{o.customerName}
+                </h:column>
+                <h:column><f:facet name="header">Status</f:facet>
+                    #{o.status}
+                </h:column>
+                
+                <h:column><f:facet name="header">Date</f:facet>
+                <h:outputText value="#{o.orderDate}">
+                    <f:convertDateTime type="localDateTime" pattern="dd MMM yyyy HH:mm"/>
+                </h:outputText>
+            </h:column>
+                
+                <h:column><f:facet name="header">Total</f:facet>
+                    <h:outputText value="#{o.totalAmount}">
+                        <f:convertNumber type="currency" currencySymbol="R "/>
+                    </h:outputText>
+                </h:column>
+                
+                <h:column><f:facet name="header">Actions</f:facet>
+                    <h:commandButton value="View" action="#{orderBean.loadOrder(o.id)}" 
+                                     styleClass="btn"/>
+                    
+                    <h:commandButton value="Cancel" action="#{orderBean.cancelOrder(o.id)}" 
+                                     styleClass="btn btn-danger"
+                                     rendered="#{o.status == 'PENDING' or o.status == 'CONFIRMED'}" 
+                                     onclick="return confirm('Cancel this order?')"/>
+                    
+                    
+                    
+                </h:column>
+                <h:column>
+                    <f:facet name="header">PDF</f:facet>
+                    <h:outputLink
+                        value="#{request.contextPath}/api/orders/#{o.id}/pdf"
+                        target="_blank"
+                        styleClass="btn btn-sm">
+                        ↓ PDF
+                    </h:outputLink>
+                </h:column>
+                
+            </h:dataTable>
+            
+        </h:form>
+        
+        <!-- Order detail panel — shows when View is clicked -->
+<h:panelGroup rendered="#{orderBean.selectedOrder != null}">
+    <h2>Order Details — ##{orderBean.selectedOrder.id}</h2>
+    
+    <h:panelGrid columns="2" style="margin-bottom:20px;">
+        <h:outputText value="Customer:"/>
+        <h:outputText value="#{orderBean.selectedOrder.customerName}"/>
+        
+        <h:outputText value="Status:"/>
+        <h:outputText value="#{orderBean.selectedOrder.status}"/>
+        
+        <h:outputText value="Date:"/>
+        <h:outputText value="#{orderBean.selectedOrder.orderDate}">
+            
+        </h:outputText>
+        
+        <h:outputText value="Total:"/>
+        <h:outputText value="#{orderBean.selectedOrder.totalAmount}">
+            
+        </h:outputText>
+    </h:panelGrid>
+    
+    <!-- Order items -->
+    <h:panelGroup rendered="#{not empty orderBean.selectedOrder.items}">
+        <h3>Items</h3>
+        <h:dataTable value="#{orderBean.selectedOrder.items}" var="item" styleClass="table">
+            <h:column><f:facet name="header">Product</f:facet>
+                #{item.product.name}
+            </h:column>
+            <h:column><f:facet name="header">Quantity</f:facet>
+                #{item.quantity}
+            </h:column>
+            <h:column><f:facet name="header">Unit Price</f:facet>
+                <h:outputText value="#{item.unitPrice}">
+                    <f:convertNumber type="currency" currencySymbol="R "/>
+                </h:outputText>
+            </h:column>
+            <h:column><f:facet name="header">Line Total</f:facet>
+                <h:outputText value="#{item.lineTotal}">
+                    <f:convertNumber type="currency" currencySymbol="R "/>
+                </h:outputText>
+            </h:column>
+        </h:dataTable>
+    </h:panelGroup>
+</h:panelGroup>
+        <ul>
+            <br></br><li><h:link value="Back to Home" outcome="index" styleClass="glass-link"></h:link></li>
+        </ul>
+        
+    </h:body>
+</html>

@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <link rel="stylesheet" href="StockOrder.css"/>
+        <title>New Order</title>
+    </h:head>
+    <h:body>
+        <h1>Place an Order</h1>
+        
+        <h:messages globalOnly="true" showDetail="true"/>
+        
+        <!--add item to cart-->
+        
+        <h:form>
+            
+            <h:panelGrid columns="2">
+                
+                <h:outputLabel for="product" value="Product"/>
+                <h:selectOneMenu id="product" value="#{orderBean.selectedProductId}">
+                    <f:selectItem itemLabel="- select a product - " itemValue=""/>
+                    <f:selectItems value="#{productBean.products}" var="p" itemLabel="#{p.name} (R#{p.price})" 
+                                   itemValue="#{p.id}"/>
+                </h:selectOneMenu>
+                
+                <h:outputLabel for="qty" value="Quantity:"/>
+                <h:inputText id="qty" value="#{orderBean.selectedQuantity}" required="true">
+                    <f:validateLongRange minimum="1"/>
+                </h:inputText>
+                
+                
+            </h:panelGrid>
+            
+            <h:commandButton value="Add to Cart" action="#{orderBean.addToCart()}" styleClass="btn"/>
+            
+        </h:form>
+        
+        
+        <!--cart summary-->
+        
+        <h:panelGroup rendered="#{not orderBean.cart.Empty}">
+            
+            <h2>Cart</h2>
+            
+            <h:form>
+                <h:panelGrid columns="2">
+                    <h:outputLabel for="customer" value="Customer name:"/>
+                    <h:inputText id="customer" value="#{orderBean.customerName}" required="true" 
+                                 requiredMessage="Customer name is required"/>
+                </h:panelGrid>
+                
+                <h:dataTable value="#{orderBean.cart.entrySet().toArray()}" var="entry" styleClass="table">
+                    <h:column><f:facet name="header">Product ID</f:facet>
+                        #{entry.key}
+                    </h:column>
+                    <h:column><f:facet name="header">Quantity</f:facet>
+                        #{entry.value}
+                    </h:column>
+                    
+                    <h:column><f:facet name="header">Remove</f:facet>
+                        <h:commandButton value="Remove" action="#{orderBean.removeFromCart(entry.key)}" 
+                                         styleClass="btn btn-danger"/>
+                    </h:column>
+                    
+                </h:dataTable>
+                
+                <h:commandButton value="Place Order" action="#{orderBean.placeOrder}" styleClass="btn"/>
+                <h:commandButton value="Clear Cart" action="#{orderBean.clearCart}" immediate="true"/>
+                
+            </h:form>
+            
+        </h:panelGroup>
+        
+        
+        <ul>
+            <br></br><li><h:link value="Back to Home" outcome="index" styleClass="glass-link"></h:link></li>
+        </ul>
+        
+        
+    </h:body>
+</html>
